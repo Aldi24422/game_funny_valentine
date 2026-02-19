@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Troll Content - By King Aldi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka+One&display=swap"
+        rel="stylesheet">
+    <style>
+        /* BASE STYLES */
+        body {
+            font-family: 'Fredoka One', cursive;
+            background-color: #ffe6e6;
+            background-image: url('assets/background.png');
+            background-repeat: repeat;
+            text-align: center;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #d6336c;
+            cursor: none;
+            /* Hide default cursor */
+        }
+
+        /* CUSTOM CURSOR - THE BLUE HEART */
+        .custom-cursor {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            background-image: url('assets/heart.png');
+            background-size: cover;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        /* SETUP SCREEN */
+        #setup-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        #setup-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #setup-screen h1 {
+            font-family: 'Press Start 2P', cursive;
+            color: #ff007f;
+            font-size: 2em;
+            margin-bottom: 40px;
+            text-shadow: 3px 3px #ff7fbf;
+            padding: 0 20px;
+        }
+
+        #setup-screen .gender-buttons button {
+            padding: 18px 40px;
+            margin: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Fredoka One', cursive;
+            box-shadow: 0 6px #b33951;
+            position: relative;
+            top: 0;
+        }
+
+        #setup-screen .gender-buttons button:active {
+            top: 3px;
+            box-shadow: 0 3px #b33951;
+        }
+
+        #setup-screen .gender-buttons .btn-male {
+            background: #4dabf7;
+            color: white;
+        }
+
+        #setup-screen .gender-buttons .btn-female {
+            background: #ff7fbf;
+            color: white;
+        }
+
+        /* GAME ELEMENTS */
+        #game-area {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-title {
+            font-family: 'Press Start 2P', cursive;
+            color: white;
+            text-shadow: 4px 4px #ff007f;
+            font-size: 1.8em;
+            position: absolute;
+            top: 40px;
+            z-index: 5;
+            width: 100%;
+        }
+
+        .instruction {
+            font-size: 1.3em;
+            color: white;
+            position: absolute;
+            top: 130px;
+            z-index: 5;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* CHARACTERS */
+        .character {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            image-rendering: pixelated;
+            z-index: 7;
+        }
+
+        #target-char {
+            transition: left 0.15s ease-out, top 0.15s ease-out, transform 0.1s ease-in-out;
+        }
+
+        /* TROLL-METER */
+        #troll-meter-container {
+            position: absolute;
+            top: 220px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px 20px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7em;
+            box-shadow: 0 5px #b33951;
+            z-index: 8;
+        }
+
+        #troll-meter-bar {
+            width: 150px;
+            height: 15px;
+            background: #ccc;
+            border-radius: 7px;
+            margin-top: 5px;
+            overflow: hidden;
+            border: 2px solid #a3a3a3;
+        }
+
+        #troll-meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #7FFF00, #FFD700, #FF4500);
+            border-radius: 5px;
+            transition: width 0.3s ease-out;
+        }
+
+        /* SPEECH BUBBLE */
+        .speech-bubble {
+            position: absolute;
+            background: white;
+            border: 3px solid #ff007f;
+            border-radius: 15px;
+            padding: 10px 15px;
+            font-size: 0.9em;
+            color: #d6336c;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: 0 4px #b33951;
+            z-index: 9;
+            opacity: 0;
+            transform: scale(0.8) translateX(-50%);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .speech-bubble.show {
+            opacity: 1;
+            transform: scale(1) translateX(-50%);
+        }
+
+        /* I GIVE UP Button */
+        #give-up-button {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-family: 'Press Start 2P', cursive;
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 7px #cc0000;
+            transition: all 0.2s ease;
+            z-index: 10;
+            display: none;
+        }
+
+        /* ENDGAME SCREEN */
+        #endgame-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Press Start 2P', cursive;
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        #endgame-screen.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .emoji-sad {
+            font-size: 6em;
+            margin: 20px 0;
+        }
+
+        /* DECORATIONS */
+        .decor-balloon {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            background-image: url('assets/heart.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            animation: float 6s ease-in-out infinite alternate;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(0px);
+            }
+
+            to {
+                transform: translateY(-30px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="custom-cursor" id="custom-cursor"></div>
+
+    <div class="decor-balloon" style="top: 10%; left: 10%;"></div>
+    <div class="decor-balloon" style="top: 5%; right: 15%; animation-delay: 2s;"></div>
+    <div class="decor-balloon" style="bottom: 20%; left: 5%; animation-delay: 1s;"></div>
+
+    <div id="setup-screen">
+        <h1>Who are you today?</h1>
+        <div class="gender-buttons">
+            <button class="btn-male" onclick="startGame('male')">I'm a Boy</button>
+            <button class="btn-female" onclick="startGame('female')">I'm a Girl</button>
+        </div>
+    </div>
+
+    <div id="game-area">
+        <h1 class="main-title">TODAY IS VALENTINE, WILL U<br>CELEBRATE WITH WHOM?</h1>
+        <p class="instruction">DRAG YOUR SOULMATE TO HUG! ❤️</p>
+
+        <div id="player-char" class="character"></div>
+        <div id="target-char" class="character"></div>
+        <div class="speech-bubble" id="target-speech-bubble"></div>
+
+        <div id="troll-meter-container">
+            Troll-Meter: <span id="troll-level">0</span>
+            <div id="troll-meter-bar">
+                <div id="troll-meter-fill"></div>
+            </div>
+            <span class="attempts-count" style="margin-top: 5px; color: #FFD700; font-size: 0.8em;">SOULMATE ATTEMPTS:
+                <span id="attempts-count">0</span></span>
+        </div>
+
+        <button id="give-up-button">I GIVE UP 💔</button>
+    </div>
+
+    <div id="endgame-screen">
+        <h1>GAME OVER!</h1>
+        <p style="margin-top: 20px;">Give up? Just like your love life...</p>
+        <span class="emoji-sad">😭</span>
+        <p style="color: #ffd700; font-size: 0.8em;">#JombloPride #BackToLobby</p>
+    </div>
+
+    <audio id="bgm-music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop
+        preload="auto"></audio>
+    <audio id="nope-sound" src="https://www.myinstants.com/media/sounds/no-p-f-x.mp3" preload="auto"></audio>
+    <audio id="game-over-sound" src="https://www.myinstants.com/media/sounds/sad-meow-song.mp3" preload="auto"></audio>
+
+    <script>
+        const customCursor = document.getElementById('custom-cursor');
+        const setupScreen = document.getElementById('setup-screen');
+        const playerChar = document.getElementById('player-char');
+        const targetChar = document.getElementById('target-char');
+        const targetSpeechBubble = document.getElementById('target-speech-bubble');
+        const trollLevelSpan = document.getElementById('troll-level');
+        const attemptsCountSpan = document.getElementById('attempts-count');
+        const trollMeterFill = document.getElementById('troll-meter-fill');
+        const giveUpButton = document.getElementById('give-up-button');
+        const endgameScreen = document.getElementById('endgame-screen');
+
+        const bgm = document.getElementById('bgm-music');
+        const nopeSound = document.getElementById('nope-sound');
+        const gameOverSound = document.getElementById('game-over-sound');
+
+        let attempts = 0;
+        const MAX_TROLL = 10;
+        const speechBubbles = [
+            "Nuh-uh! Catch me! 😂",
+            "Too slow, Jomblo! 🏃‍♂️",
+            "LOL! Try harder! 😉",
+            "Untouchable! 😎",
+            "Nope! Not today! 🙅‍♂️",
+            "Skill issue? 😂"
+        ];
+
+        function startGame(gender) {
+            // Putar Musik BGM
+            bgm.volume = 0.4;
+            bgm.play().catch(e => console.log("Play blocked", e));
+
+            setupScreen.classList.add('hidden');
+            if (gender === 'male') {
+                playerChar.style.backgroundImage = "url('assets/boyrunning.png')";
+                targetChar.style.backgroundImage = "url('assets/girl.png')";
+            } else {
+                playerChar.style.backgroundImage = "url('assets/girlrunning.png')";
+                targetChar.style.backgroundImage = "url('assets/boy.png')";
+            }
+            targetChar.style.left = '70%';
+            targetChar.style.top = '50%';
+        }
+
+        function showSpeechBubble(message) {
+            targetSpeechBubble.innerText = message;
+            targetSpeechBubble.classList.add('show');
+
+            const tRect = targetChar.getBoundingClientRect();
+            targetSpeechBubble.style.left = `${tRect.left + tRect.width / 2}px`;
+            targetSpeechBubble.style.top = `${tRect.top - 120}px`;
+
+            setTimeout(() => targetSpeechBubble.classList.remove('show'), 1500);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            customCursor.style.left = `${e.clientX}px`;
+            customCursor.style.top = `${e.clientY}px`;
+            playerChar.style.left = `${e.clientX - 60}px`;
+            playerChar.style.top = `${e.clientY - 60}px`;
+
+            if (setupScreen.classList.contains('hidden')) {
+                const tRect = targetChar.getBoundingClientRect();
+                const distance = Math.hypot(e.clientX - (tRect.left + 60), e.clientY - (tRect.top + 60));
+
+                if (distance < 110) {
+                    // Play Ejekan
+                    nopeSound.currentTime = 0;
+                    nopeSound.play().catch(() => { });
+
+                    attempts++;
+                    attemptsCountSpan.innerText = attempts;
+                    trollLevelSpan.innerText = Math.min(attempts, MAX_TROLL);
+                    trollMeterFill.style.width = `${Math.min((attempts / MAX_TROLL) * 100, 100)}%`;
+
+                    if (attempts >= 5) giveUpButton.style.display = 'block';
+
+                    const newX = Math.random() * (window.innerWidth - 150);
+                    const newY = Math.max(250, Math.random() * (window.innerHeight - 150));
+
+                    targetChar.style.left = `${newX}px`;
+                    targetChar.style.top = `${newY}px`;
+
+                    showSpeechBubble(speechBubbles[Math.floor(Math.random() * speechBubbles.length)]);
+                }
+            }
+        });
+
+        giveUpButton.addEventListener('click', () => {
+            bgm.pause();
+            gameOverSound.play();
+            endgameScreen.classList.add('show');
+        });
+    </script>
+</body>
+
+</html>
